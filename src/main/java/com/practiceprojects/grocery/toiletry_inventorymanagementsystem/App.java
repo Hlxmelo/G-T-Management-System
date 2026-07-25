@@ -1,14 +1,21 @@
 package com.practiceprojects.grocery.toiletry_inventorymanagementsystem;
 
+import com.practiceprojects.grocery.toiletry_inventorymanagementsystem.enums.*;
 import com.practiceprojects.grocery.toiletry_inventorymanagementsystem.manager.ProductManager;
+import com.practiceprojects.grocery.toiletry_inventorymanagementsystem.model.Product;
+import com.practiceprojects.grocery.toiletry_inventorymanagementsystem.model.RestockRecord;
 import com.practiceprojects.grocery.toiletry_inventorymanagementsystem.shopping.ShoppingList;
-import javafx.application.Application;
+/*import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.nio.file.Path;
+import java.nio.file.Paths;*/
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
@@ -38,6 +45,37 @@ public class App /*extends Application*/ {
     private static ProductManager pm = new ProductManager();
     private static ShoppingList shoppingList = new ShoppingList();
     private static Scanner scanner = new Scanner(System.in);
+    
+    // Inout helpers
+    
+    private static String readString(String prompt){
+        System.out.println(prompt);
+        return scanner.nextLine();
+    }
+    
+    private static int readInt(String prompt){
+        System.out.println(prompt);
+        while (!scanner.hasNextInt() ){
+            System.out.println("Please enter valid number.");
+            System.out.println(prompt);
+            scanner.next();
+        }
+        int value = scanner.nextInt();
+        scanner.nextLine();
+        return value;
+    }
+    
+    private static double readDouble(String prompt){
+        System.out.println(prompt);
+        while(!scanner.hasNextDouble() ){
+            System.out.println("Please enter valid number.");
+            System.out.println(prompt);
+            scanner.next();
+        }
+        double value = scanner.nextDouble();
+        scanner.nextLine();
+        return value;
+    } 
 
     public static void main(String[] args) {
         //launch();
@@ -53,30 +91,34 @@ public class App /*extends Application*/ {
             int choice = scanner.nextInt();
             
             switch (choice) {
-                case 1 : addGroceryItem();
-                case 2 : addToiletryItem();
-                case 3 : viewAllGroceries();
-                case 4 : viewAllToiletries();
-                case 5 : viewLowStockGroceries();
-                case 6 : viewLowStockToiletries();
-                case 7 : viewExpiredItems();
-                case 8 : viewNearExpiredItems();
-                case 9 : restockItem();
-                case 10 : viewRestockHistory();
-                case 11 : generateGroceryList();               
-                case 12 : generateToiletryList();
-                case 13 : exportGroceryList();
-                case 14 : exportToiletryList();
-                case 15 : searchByName();
-                case 16 : removeProduct();
-                case 17 : flagItem();
-                case 18 : {
+                case 1 : addGroceryItem(); break;
+                case 2 : addToiletryItem(); break;
+                case 3 : viewAllGroceries(); break;
+                case 4 : viewAllToiletries(); break;
+                case 5 : viewLowStockGroceries(); break;
+                case 6 : viewLowStockToiletries(); break;
+                case 7 : viewExpiredItems(); break;
+                case 8 : viewNearExpiredItems();break;
+                case 9 : restockItem(); break;
+                case 10 : flagItemLowStock(); break;
+                case 11 : unflagItemLowStock(); break;
+                case 12 : viewRestockHistory(); break;
+                case 13 : generateGroceryList(); break;       
+                case 14 : generateToiletryList(); break;
+                case 15 : exportGroceryList(); break;
+                case 16 : exportToiletryList(); break;
+                case 17 : searchByName(); break;
+                case 18 : removeProduct(); break;
+                
+                case 19 : {
                     System.out.println("Goodbye!");
                     running = false;
+                    break;
                 }
                 default : System.out.println("Invaild choice. Please enter 1 - 18.");
             }
         }
+        scanner.close();
     }
 
     private static void printMenu() {
@@ -90,85 +132,183 @@ public class App /*extends Application*/ {
        System.out.println(" 7.  View Expired Items");
        System.out.println(" 8.  View Near Expired Items");
        System.out.println(" 9.  Restock Item");
-       System.out.println(" 10. View Restock Histroy");
-       System.out.println(" 11. Generate Gorcery List");
-       System.out.println(" 12. Generate Toiletry List");
-       System.out.println(" 13. Export Grocery List");
-       System.out.println(" 14. Export Toiletry List");
-       System.out.println(" 15. Search By Name");
-       System.out.println(" 16. Remove Product");
-       System.out.println(" 17. Flag / Unflag Item for restock");
-       System.out.println(" 18. Exit");
+       System.out.println(" 10. Flag item for restock");
+       System.out.println(" 11. Unflag item for restock");
+       System.out.println(" 12. View Restock Histroy");
+       System.out.println(" 13. Generate Gorcery List");
+       System.out.println(" 14. Generate Toiletry List");
+       System.out.println(" 15. Export Grocery List");
+       System.out.println(" 16. Export Toiletry List");
+       System.out.println(" 17. Search By Name");
+       System.out.println(" 18. Remove Product");
+       System.out.println(" 19. Exit");
        System.out.println("--------------------------------------------------------\n");
        
     }
 
+    //--Add item
     private static void addGroceryItem() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        System.out.println("-- Add Grocery Item --");
+        String name = readString("Name: ");
+        double price = readDouble("Price: R ");
+        int quantity = readInt("Quantity: ");
+        String size = readString("Size (e.g. 1kg, 500ml): ");
+        int lowStockThreshold = readInt("Low stock threshold: ");
+        
+        String dateInput = readString("Expiry Date(YYYY-MM-DD): ");
+        LocalDate expiryDate = LocalDate.parse(dateInput);
+        
+        GroceryCategory category = selectGroceryCategory();
+        if(category == null) return;
+        
+        pm.addGroceryItem(name, price, quantity, size, lowStockThreshold, 
+                expiryDate, category);        
+        
     }
 
     private static void addToiletryItem() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        System.out.println("-- Add Toiletry Item --");
+        String name = readString("Name: ");
+        double price = readDouble("Price: R ");
+        int quantity = readInt("Quantity: ");
+        String size = readString("Size (e.g. 1kg, 500ml): ");
+        int lowStockThreshold = readInt("Low stock threshold: ");
+        String variant = readString("Variant (e.g. Lavender): ");
+        
+        ToiletryCategory category = selectToiletryCategory();
+        if(category == null) return;
+        
+        pm.addToiletryItem(name, price, quantity, size, lowStockThreshold,
+                variant, category);
+        
+    }    
+    //--Category Selector
+    private static GroceryCategory selectGroceryCategory() {
+        System.out.println("Categories: DAIRY, PRODUCE, MEAT GRAINS, FROZEN"
+                + "BAKERY, BEVERAGES, SAUCES, SNACKS");
+        String input = readString("Enter category: ").toUpperCase();
+        try{
+            return GroceryCategory.valueOf(input);
+        }catch(IllegalArgumentException iae){
+            System.out.println("Invalid Category.");
+            return null;
+        }
+    }
+    
+    private static ToiletryCategory selectToiletryCategory(){
+        System.out.println("Categories: HAIR, SKIN, ORAL, CLEANING, "
+                + "SEXUAL_WELLNESS");
+        String input = readString("Enter Category: ").toUpperCase();
+        try{
+            return ToiletryCategory.valueOf(input);
+        }catch(IllegalArgumentException iae){
+            System.out.println("Invalid Category.");
+            return null;
+        }
     }
 
     private static void viewAllGroceries() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        printProductList(new ArrayList<>(pm.getAllGroceries() ) );
     }
 
     private static void viewAllToiletries() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        printProductList(new ArrayList<>(pm.getAllToiletries() ) );
     }
 
     private static void viewLowStockGroceries() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        printProductList(new ArrayList<>(pm.getLowStockGroceries() ) );
     }
 
     private static void viewLowStockToiletries() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        printProductList(new ArrayList<>(pm.getLowStockToiletries() ) );
     }
 
     private static void viewExpiredItems() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        printProductList(new ArrayList<>(pm.getExpiredItems() ) );
     }
 
     private static void viewNearExpiredItems() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        printProductList(new ArrayList<>(pm.getNearExpiredItems() ) );
     }
 
+    private static void printProductList(ArrayList<? extends Product> list){
+        if(list.isEmpty() ){
+            System.out.println("No items found.");
+            return;
+        }
+        for (Product p:list){
+            System.out.println(p);
+        }
+    }
+    
+    //--restock
     private static void restockItem() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        String id = readString("Enter product ID: ");
+        int qty = readInt("Quantity to add: ");
+        pm.restockProduct(id, qty);
     }
 
     private static void viewRestockHistory() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        String id = readString("Enter product ID: ");
+        Product p = pm.getProduuct(id);
+        if (p == null){
+            System.out.println("No product found with ID: " + id);
+            return;
+        }
+        ArrayList<RestockRecord> history = p.getRestockHistroy();
+        if(history.isEmpty() ){
+            System.out.println("No restock history for this item.");
+            return;
+        }
+        for (RestockRecord r : history){
+            System.out.println(r);
+        }
     }
-
+    
+    private static void flagItemLowStock() {
+        String id = readString("Enter product ID to flag: ");
+        pm.flagProductLowstock(id);
+    }
+    
+    private static void unflagItemLowStock(){ 
+        String id = readString("Enter product ID to unflag: ");
+        pm.unflagProductLowStock(id);
+    }    
+    
+    //--shopping list
     private static void generateGroceryList() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        shoppingList.generateGroceryList(pm);
+        shoppingList.displayGroceryList();
     }
 
     private static void generateToiletryList() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        shoppingList.generatToiletryList(pm);
+        shoppingList.displayToiletryList();
     }
 
     private static void exportGroceryList() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        /*String userHome = System.getProperty("user.home");
+        Path dataDir = Paths.get(userHome,"InventorySystem");
+        Path csvFile = dataDir.resolve("inventory.csv");*/
+        String filepath = readString("Grocery_List.csv");
+        shoppingList.exportGroceryListToCSV(filepath);
     }
 
     private static void exportToiletryList() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        String filePath = readString("Toiletry_List.csv");
+        shoppingList.exportToiletryListToCSV(filePath);
     }
 
+    //--search and remove
     private static void searchByName() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        String name = readString("Enter name to search: ");
+        ArrayList<Product> results = pm.searchByName(name);
+        printProductList(results);
     }
 
     private static void removeProduct() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        String id = readString("Enter product ID of Item to be Removed: ");
+        pm.removeProduct(id);
     }
-
-    private static void flagItem() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-    }
-
+  
 }
