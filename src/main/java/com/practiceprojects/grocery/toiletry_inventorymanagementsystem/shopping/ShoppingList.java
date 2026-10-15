@@ -45,7 +45,7 @@ public class ShoppingList {
                       + item.getName() + " | " + item.getSize() 
                       + " | Qty: " + item.getQuantity() 
                       + " | R " + item.getPrice() 
-                      + (item.isManuallyFlagged() ? " | Manually flagged: " : "")
+                      + (item.isManuallyFlagged() ? " | Manually flagged: " : "\n")
                     );
           }
           System.out.println("===============\n");  
@@ -53,20 +53,20 @@ public class ShoppingList {
     
     public void exportGroceryListToCSV(String filepath){
         try{
-            FileWriter writer = new FileWriter(filepath);
-            writer.write("ID,Name,Size,Quantity,Price,Category,Expiry Date\n");
-            for (GroceryItem item : groceryList){
-                writer.write(
-                        item.getId() + ","
-                        + item.getName() + ","
-                        + item.getSize() + ","
-                        + item.getQuantity() + ","
-                        + item.getPrice() + ","
-                        + item.getCategory() + ","
-                        + item.getExpiryDate() + "\n"
-                );
+            try (FileWriter writer = new FileWriter(filepath) ) {
+                writer.write("ID, Name, Size, Quantity, Price, Category, Expiry Date\n");
+                for (GroceryItem item : groceryList){
+                    writer.write(
+                            item.getId() + ","
+                                    + item.getName() + ","
+                                    + item.getSize() + ","
+                                    + item.getQuantity() + ","
+                                    + item.getPrice() + ","
+                                    + item.getCategory() + ","
+                                    + item.getExpiryDate() + "\n"
+                    );
+                }
             }
-            writer.close();
             System.out.println("Grocery list exported to: " + filepath);
         }catch (IOException ioe){
             System.out.println("Export failed: " + ioe.getMessage() );
@@ -99,20 +99,20 @@ public class ShoppingList {
     
     public void exportToiletryListToCSV(String filepath){
         try{
-            FileWriter writer = new FileWriter(filepath);
-            writer.write("ID,Name,Size,Quantity,Price,Category,Variant\n");
-            for (ToiletryItem item : toiletryList){
-                writer.write(
-                        item.getId() + ","
-                        + item.getName() + ","
-                        + item.getSize() + ","
-                        + item.getQuantity() + ","
-                        + item.getPrice() + ","
-                        + item.getCategory() + ","
-                        + item.getVariant() + "\n"
-                );
+            try (FileWriter writer = new FileWriter(filepath) ) {
+                writer.write("ID,Name,Size,Quantity,Price,Category,Variant\n");
+                for (ToiletryItem item : toiletryList){
+                    writer.write(
+                            item.getId() + ","
+                                    + item.getName() + ","
+                                    + item.getSize() + ","
+                                    + item.getQuantity() + ","
+                                    + item.getPrice() + ","
+                                    + item.getCategory() + ","
+                                    + item.getVariant() + "\n"
+                    );
+                }
             }
-            writer.close();
             System.out.println("Toiletry list exported to: " + filepath);
         }catch (IOException ioe){
             System.out.println("File export failed: " + ioe.getMessage() );

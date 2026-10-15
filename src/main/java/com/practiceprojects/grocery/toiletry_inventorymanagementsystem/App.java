@@ -46,7 +46,7 @@ public class App /*extends Application*/ {
     private static ShoppingList shoppingList = new ShoppingList();
     private static Scanner scanner = new Scanner(System.in);
     
-    // Inout helpers
+    // Input helpers
     
     private static String readString(String prompt){
         System.out.println(prompt);
