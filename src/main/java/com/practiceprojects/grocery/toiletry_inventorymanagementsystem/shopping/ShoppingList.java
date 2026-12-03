@@ -45,7 +45,7 @@ public class ShoppingList {
                       + item.getName() + " | " + item.getSize() 
                       + " | Qty: " + item.getQuantity() 
                       + " | R " + item.getPrice() 
-                      + (item.isManuallyFlagged() ? " | Manually flagged: " : "\n")
+                      + (item.isManuallyFlagged() ? " | Manually flagged: " : "")
                     );
           }
           System.out.println("===============\n");  
@@ -81,7 +81,7 @@ public class ShoppingList {
     }
     
     public void displayToiletryList(){
-        System.out.println("\n==== Grocery Shopping List ====");
+        System.out.println("\n==== Toiletry Shopping List ====");
         if (toiletryList.isEmpty() ){
             System.out.println("No toiletries need to be restocked");
             return;
@@ -103,13 +103,13 @@ public class ShoppingList {
                 writer.write("ID,Name,Size,Quantity,Price,Category,Variant\n");
                 for (ToiletryItem item : toiletryList){
                     writer.write(
-                            item.getId() + ","
-                                    + item.getName() + ","
-                                    + item.getSize() + ","
-                                    + item.getQuantity() + ","
-                                    + item.getPrice() + ","
-                                    + item.getCategory() + ","
-                                    + item.getVariant() + "\n"
+                                item.getId() + ", "
+                                        + item.getName() + ","
+                                        + item.getSize() + ","
+                                        + item.getQuantity() + ","
+                                        + item.getPrice() + ","
+                                        + item.getCategory() + ","
+                                        + item.getVariant() + "\n"
                     );
                 }
             }
