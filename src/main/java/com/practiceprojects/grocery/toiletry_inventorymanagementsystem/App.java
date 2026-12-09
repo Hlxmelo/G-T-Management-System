@@ -15,7 +15,9 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;*/
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Locale;
 import java.util.Scanner;
 
 /**
@@ -72,7 +74,7 @@ public class App /*extends Application*/ {
             System.out.println(prompt);
             scanner.next();
         }
-        double value = scanner.nextDouble();
+        double value = scanner.useLocale(Locale.ROOT).nextDouble();
         scanner.nextLine();
         return value;
     } 
@@ -87,8 +89,8 @@ public class App /*extends Application*/ {
         boolean running = true;
         while (running){
             printMenu();
-            System.out.println("Enter your choice: ");
-            int choice = scanner.nextInt();
+            int choice = readInt("Enter your choice: ");
+            scanner.nextLine();
             
             switch (choice) {
                 case 1 : addGroceryItem(); break;
@@ -115,7 +117,7 @@ public class App /*extends Application*/ {
                     running = false;
                     break;
                 }
-                default : System.out.println("Invaild choice. Please enter 1 - 18.");
+                default : System.out.println("Invaild choice. Please enter 1 - 19.");
             }
         }
         scanner.close();
@@ -134,7 +136,7 @@ public class App /*extends Application*/ {
        System.out.println(" 9.  Restock Item");
        System.out.println(" 10. Flag item for restock");
        System.out.println(" 11. Unflag item for restock");
-       System.out.println(" 12. View Restock Histroy");
+       System.out.println(" 12. View Restock History");
        System.out.println(" 13. Generate Gorcery List");
        System.out.println(" 14. Generate Toiletry List");
        System.out.println(" 15. Export Grocery List");
@@ -155,8 +157,13 @@ public class App /*extends Application*/ {
         String size = readString("Size (e.g. 1kg, 500ml): ");
         int lowStockThreshold = readInt("Low stock threshold: ");
         
-        String dateInput = readString("Expiry Date(YYYY-MM-DD): ");
-        LocalDate expiryDate = LocalDate.parse(dateInput);
+        LocalDate expiryDate = null;
+        try {
+            String dateInput = readString("Expiry Date(YYYY-MM-DD): ");
+            expiryDate = LocalDate.parse(dateInput);
+        } catch (DateTimeParseException dtpe) {
+            System.out.println( dtpe.getCause().getMessage() );
+        }
         
         GroceryCategory category = selectGroceryCategory();
         if(category == null) return;
@@ -184,7 +191,7 @@ public class App /*extends Application*/ {
     }    
     //--Category Selector
     private static GroceryCategory selectGroceryCategory() {
-        System.out.println("Categories: DAIRY, PRODUCE, MEAT GRAINS, FROZEN"
+        System.out.println("Categories: DAIRY, PRODUCE, MEAT, GRAINS, FROZEN, "
                 + "BAKERY, BEVERAGES, SAUCES, SNACKS");
         String input = readString("Enter category: ").toUpperCase();
         try{
@@ -290,12 +297,14 @@ public class App /*extends Application*/ {
         /*String userHome = System.getProperty("user.home");
         Path dataDir = Paths.get(userHome,"InventorySystem");
         Path csvFile = dataDir.resolve("inventory.csv");*/
-        String filepath = readString("Grocery_List.csv");
+        shoppingList.generateGroceryList(pm);
+        String filepath = readString("Enter file name (e.g. Grocery_List.csv): ");
         shoppingList.exportGroceryListToCSV(filepath);
     }
 
     private static void exportToiletryList() {
-        String filePath = readString("Toiletry_List.csv");
+        shoppingList.generatToiletryList(pm);
+        String filePath = readString("Enter file name (e.g. Toiletry_List.csv): ");
         shoppingList.exportToiletryListToCSV(filePath);
     }
 
