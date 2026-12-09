@@ -41,14 +41,14 @@ public class IDGenerator {
     String generateGroceryID(GroceryCategory category){
         int newCount = groceryCounters.get(category) + 1;
         groceryCounters.put(category, newCount);
-        return "GRO-" + category.name().toUpperCase() + "-" + String.format("%03d", newCount);
+        return "GRO-" + category.name() + "-" + String.format("%03d", newCount);
         
     }
     // produces e.g. TOI-HAIR-001
     String generateToiletryID(ToiletryCategory category){
         int newCount = toiletryCounters.get(category) + 1;
         toiletryCounters.put(category, newCount);
-        return "TOI-" + category.name().toUpperCase() + "-" + String.format("%03d", newCount);
+        return "TOI-" + category.name() + "-" + String.format("%03d", newCount);
     }
     
 }

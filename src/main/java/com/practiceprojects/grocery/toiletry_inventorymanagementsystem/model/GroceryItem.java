@@ -34,7 +34,7 @@ public class GroceryItem extends Product{
     }
     
     public boolean isNearExpiry(){        
-        return !isExpired() && LocalDate.now().plusDays(3).isAfter(expiryDate);        
+        return LocalDate.now().plusDays(3).isAfter(expiryDate);        
     }
     
     public long getDaysUntilExpiry(){        

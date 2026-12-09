@@ -44,8 +44,7 @@ public class ProductManager {
             int lowStockThreshold, String variant, ToiletryCategory category){
         
         String id = idGenerator.generateToiletryID(category);
-        ToiletryItem item; 
-        item = new ToiletryItem(id, name, price, quantity, size, 
+        ToiletryItem item = new ToiletryItem(id, name, price, quantity, size, 
                 lowStockThreshold, variant, category);
         inventory.put(id, item);
         System.out.println("Added: " + item);
@@ -83,9 +82,9 @@ public class ProductManager {
     
     public void unflagProductLowStock(String id){
         if(inventory.containsKey(id) ){
-            inventory.get(id).unflagLowStock();
+            inventory.get(id).flagLowStock();
             System.out.println(inventory.get(id).getName() 
-                    + " Unflagged as low stock.");
+                    + " flagged as low stock.");
         } else {
             System.out.println("No product found with ID: " + id);
         }
@@ -122,7 +121,7 @@ public class ProductManager {
     public void updateLowStockThreshold(String id, int newThreshold){
         if(inventory.containsKey(id) ){
             inventory.get(id).setLowStockThreshold(newThreshold);
-            System.out.println("Threshold has been updated to: " + newThreshold);
+            System.out.println("Threshold has been updated to: " + id);
         } else {
             System.out.println("No product found with ID: " + id);
         }
