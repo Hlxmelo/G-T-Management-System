@@ -8,7 +8,7 @@ import com.practiceprojects.grocery.toiletry_inventorymanagementsystem.enums.*;
 import com.practiceprojects.grocery.toiletry_inventorymanagementsystem.model.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 
 /**
  *
@@ -17,18 +17,18 @@ import java.util.HashMap;
  */
 public class ProductManager {
     //All products keyed by ID
-    private HashMap<String, Product> inventory;
+    private final LinkedHashMap<String, Product> inventory;
     //Delegates ID Creation
-    private IDGenerator idGenerator;
+    private final IDGenerator idGenerator;
 
     public ProductManager() {
-        this.inventory = new HashMap<>();
+        this.inventory = new LinkedHashMap<>();
         this.idGenerator = new IDGenerator();
     }
     
     
     //Creates and stroes a GroceryItem
-    public void addGroceryItem(String name, double price, int quantity, String size,
+    public String addGroceryItem(String name, double price, int quantity, String size,
             int lowStockThreshold, LocalDate expiryDate, GroceryCategory category){
         
         String id = idGenerator.generateGroceryID(category);
@@ -37,10 +37,11 @@ public class ProductManager {
         inventory.put(id, item);
         System.out.println("Added: " + item);
         
+        return id;
     }
     
     //Create and store ToiletryItem
-    public void addToiletryItem(String name, double price, int quantity, String size,
+    public String addToiletryItem(String name, double price, int quantity, String size,
             int lowStockThreshold, String variant, ToiletryCategory category){
         
         String id = idGenerator.generateToiletryID(category);
@@ -49,123 +50,177 @@ public class ProductManager {
                 lowStockThreshold, variant, category);
         inventory.put(id, item);
         System.out.println("Added: " + item);
+        
+        return id;
     }
     
     //Removes item by ID
-    public void removeProduct(String id){
+    public boolean removeProduct(String id){
+        boolean success;
         if (inventory.containsKey(id) ){
             System.out.println("Remove: " + inventory.get(id).getName() );
             inventory.remove(id);
+            success = true;
         } else {
                 System.out.println("No product found with ID: " + id);
+                success = false;
             }
+        
+        return success;
     }
     // restock 
-    public void restockProduct(String id, int quantityToAdd){
+    public boolean restockProduct(String id, int quantityToAdd){
+        boolean success;
         if (inventory.containsKey(id) ){
             inventory.get(id).addRestock(quantityToAdd);
             System.out.println("Restock " + inventory.get(id).getName() + 
                     " by " + quantityToAdd + " units." );
+            success = true;
         } else{
             System.out.println("No product found with ID: " + id);
+            success = false;
         }
+        
+        return success;
     }
     
-    public void flagProductLowstock(String id){
+    public boolean flagProductLowstock(String id){
+        boolean success;
         if (inventory.containsKey(id) ){
             inventory.get(id).flagLowStock();
             System.out.println(inventory.get(id).getName() 
                     + " Flagged as low stock");
+            success = true;
         } else {
             System.out.println("No product found with ID: " + id);
+            success = false;
         }
+        
+        return success;
     }
     
-    public void unflagProductLowStock(String id){
+    public boolean unflagProductLowStock(String id){
+        boolean success;
         if(inventory.containsKey(id) ){
             inventory.get(id).unflagLowStock();
             System.out.println(inventory.get(id).getName() 
                     + " Unflagged as low stock.");
+            success = true;
         } else {
             System.out.println("No product found with ID: " + id);
+            success = false;
         }
+        return success;
     }
     
     //Update 
-    public void updateProductName(String id, String newName){
+    public boolean updateProductName(String id, String newName){
+        boolean success;
         if (inventory.containsKey(id) ){
             inventory.get(id).setName(newName);
             System.out.println("Name update to: " + newName);
+            success = true;
         } else {
             System.out.println("No Product found with ID: " + id);
+            success = false;
         }
+        return success;
     }
     
-    public void updateProductPrice(String id, double newPrice){
+    public boolean updateProductPrice(String id, double newPrice){
+        boolean success;
         if(inventory.containsKey(id) ){
             inventory.get(id).setPrice(newPrice);
             System.out.println("Price update to: " + newPrice);
+            success = true;
         } else {
             System.out.println("No product found with ID: " + id);
+            success = false;
         }
+        return success;
     }
     
-    public void updateProductSize(String id, String newSize){
+    public boolean updateProductSize(String id, String newSize){
+        boolean success;
         if(inventory.containsKey(id) ){
             inventory.get(id).setSize(newSize);
             System.out.println("Size updated to: " + newSize);
+            success = true;
         } else {
             System.out.println("No product found with ID: " + id);
+            success = false;
         }
+        return success;
     }
     
-    public void updateLowStockThreshold(String id, int newThreshold){
+    public boolean updateLowStockThreshold(String id, int newThreshold){
+        boolean success;
         if(inventory.containsKey(id) ){
             inventory.get(id).setLowStockThreshold(newThreshold);
             System.out.println("Threshold has been updated to: " + newThreshold);
+            success = true;
         } else {
             System.out.println("No product found with ID: " + id);
+            success = false;
         }
+        return success; 
     }
     
-    public void updateExpiryDate(String id, LocalDate newExpiryDate){
+    public boolean updateExpiryDate(String id, LocalDate newExpiryDate){
+        boolean success;
         Product p = inventory.get(id);
         if (p instanceof GroceryItem){
             ( (GroceryItem) p).setExpiryDate(newExpiryDate);
             System.out.println("Expiry Date update to: " + newExpiryDate);
+            success = true;
         } else {
             System.out.println("No product found with ID: " + id);
+            success = false;
         }
+        return success;
     }
     
-    public void updateVariant(String id, String newVariant){
+    public boolean updateVariant(String id, String newVariant){
+        boolean success;
         Product p = inventory.get(id);
         if (p instanceof ToiletryItem){
             ( (ToiletryItem) p).setVariant(newVariant);
             System.out.println("New variant updated to: " + newVariant);
+            success = true;
         } else {
             System.out.println("No product found with ID: " + id);
+            success = false;
         }
+        return success;
     }
     
-    public void updateGroceryCategory(String id, GroceryCategory newCategory){
+    public boolean updateGroceryCategory(String id, GroceryCategory newCategory){
+        boolean success;
         Product p = inventory.get(id);
         if(p instanceof GroceryItem){
             ((GroceryItem) p).setCategory(newCategory);
             System.out.println("Grocery category updated to: " + newCategory);
+            success = true;
         } else {
             System.out.println("No product found with ID: " + id);
+            success = false;
         }
+        return success;
     }
     
-    public void updateToiletryCategory(String id, ToiletryCategory newCategory){
+    public boolean updateToiletryCategory(String id, ToiletryCategory newCategory){
+        boolean success;
         Product p = inventory.get(id);
         if(p instanceof ToiletryItem){
             ((ToiletryItem) p).setCategory(newCategory);
             System.out.println("Toiletry category updated to: " + newCategory);
+            success = true;
         } else {
             System.out.println("No product found with ID: " + id);
+            success = false;
         }
+        
+        return success;
     }
     
     //Fetches a single by ProductID  
