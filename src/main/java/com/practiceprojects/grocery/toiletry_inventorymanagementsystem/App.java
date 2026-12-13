@@ -15,7 +15,9 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;*/
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.Locale;
 import java.util.Scanner;
@@ -46,7 +48,7 @@ public class App /*extends Application*/ {
     
     private static ProductManager pm = new ProductManager();
     private static ShoppingList shoppingList = new ShoppingList();
-    private static Scanner scanner = new Scanner(System.in);
+    private static Scanner scanner = new Scanner(System.in).useLocale(Locale.ROOT);
     
     // Input helpers
     
@@ -74,11 +76,37 @@ public class App /*extends Application*/ {
             System.out.println(prompt);
             scanner.next();
         }
-        double value = scanner.useLocale(Locale.ROOT).nextDouble();
+        double value = scanner.nextDouble();
         scanner.nextLine();
         return value;
     } 
-
+    
+    private static LocalDate isDateValid(String dateInput){
+        LocalDate expiryDate = null;
+        try {               
+                expiryDate = LocalDate.parse(dateInput);
+            } catch (DateTimeParseException dtpe) {
+                System.out.println("Invalid date. Use YYYY-MM-DD, e.g. 2026-12-31." );
+            }
+        return expiryDate;
+    }
+    
+    private static int isIntPositive(String prompt){
+        int number = readInt(prompt);
+        while (number <= 0){
+            System.out.println("Please enter a number above 0.");
+        }
+        return number;
+    }
+    
+    private static double isDoublePositive(String prompt){
+        double number = readDouble(prompt);
+        while (number < 0){
+            System.out.println("Please enter a number above 0.");
+        }
+        return number;
+    }
+    
     public static void main(String[] args) {
         //launch();
         
@@ -90,7 +118,6 @@ public class App /*extends Application*/ {
         while (running){
             printMenu();
             int choice = readInt("Enter your choice: ");
-            scanner.nextLine();
             
             switch (choice) {
                 case 1 : addGroceryItem(); break;
@@ -152,17 +179,15 @@ public class App /*extends Application*/ {
     private static void addGroceryItem() {
         System.out.println("-- Add Grocery Item --");
         String name = readString("Name: ");
-        double price = readDouble("Price: R ");
-        int quantity = readInt("Quantity: ");
+        double price = isDoublePositive("Price: R ");        
+        int quantity = isIntPositive("Quantity: ");
         String size = readString("Size (e.g. 1kg, 500ml): ");
-        int lowStockThreshold = readInt("Low stock threshold: ");
+        int lowStockThreshold = isIntPositive("Low stock threshold: ");
         
         LocalDate expiryDate = null;
-        try {
+        while (expiryDate == null){
             String dateInput = readString("Expiry Date(YYYY-MM-DD): ");
-            expiryDate = LocalDate.parse(dateInput);
-        } catch (DateTimeParseException dtpe) {
-            System.out.println( dtpe.getCause().getMessage() );
+            isDateValid(dateInput);
         }
         
         GroceryCategory category = selectGroceryCategory();
@@ -176,10 +201,10 @@ public class App /*extends Application*/ {
     private static void addToiletryItem() {
         System.out.println("-- Add Toiletry Item --");
         String name = readString("Name: ");
-        double price = readDouble("Price: R ");
-        int quantity = readInt("Quantity: ");
+        double price = isDoublePositive("Price: R ");
+        int quantity = isIntPositive("Quantity: ");
         String size = readString("Size (e.g. 1kg, 500ml): ");
-        int lowStockThreshold = readInt("Low stock threshold: ");
+        int lowStockThreshold = isIntPositive("Low stock threshold: ");
         String variant = readString("Variant (e.g. Lavender): ");
         
         ToiletryCategory category = selectToiletryCategory();
@@ -257,12 +282,12 @@ public class App /*extends Application*/ {
 
     private static void viewRestockHistory() {
         String id = readString("Enter product ID: ");
-        Product p = pm.getProduuct(id);
+        Product p = pm.getProduct(id);
         if (p == null){
             System.out.println("No product found with ID: " + id);
             return;
         }
-        ArrayList<RestockRecord> history = p.getRestockHistroy();
+        ArrayList<RestockRecord> history = p.getRestockHistory();
         if(history.isEmpty() ){
             System.out.println("No restock history for this item.");
             return;
@@ -274,7 +299,7 @@ public class App /*extends Application*/ {
     
     private static void flagItemLowStock() {
         String id = readString("Enter product ID to flag: ");
-        pm.flagProductLowstock(id);
+        pm.flagProductLowStock(id);
     }
     
     private static void unflagItemLowStock(){ 
@@ -289,7 +314,7 @@ public class App /*extends Application*/ {
     }
 
     private static void generateToiletryList() {
-        shoppingList.generatToiletryList(pm);
+        shoppingList.generateToiletryList(pm);
         shoppingList.displayToiletryList();
     }
 

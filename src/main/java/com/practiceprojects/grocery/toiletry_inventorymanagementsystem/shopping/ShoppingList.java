@@ -74,7 +74,7 @@ public class ShoppingList {
     }
     
     //Toiletry List
-    public void generatToiletryList(ProductManager pm){
+    public void generateToiletryList(ProductManager pm){
         toiletryList = pm.getLowStockToiletries();
         System.out.println("Toiletry shopping list generated. " 
                 + toiletryList.size() + " item(s) need to be restocked");

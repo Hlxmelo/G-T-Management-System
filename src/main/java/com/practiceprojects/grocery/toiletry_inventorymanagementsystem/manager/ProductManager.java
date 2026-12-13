@@ -84,7 +84,7 @@ public class ProductManager {
         return success;
     }
     
-    public boolean flagProductLowstock(String id){
+    public boolean flagProductLowStock(String id){
         boolean success;
         if (inventory.containsKey(id) ){
             inventory.get(id).flagLowStock();
@@ -224,7 +224,7 @@ public class ProductManager {
     }
     
     //Fetches a single by ProductID  
-    public Product getProduuct(String id){ 
+    public Product getProduct(String id){ 
         return inventory.get(id); 
     }
     

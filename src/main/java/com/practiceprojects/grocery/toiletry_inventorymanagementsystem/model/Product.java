@@ -20,7 +20,7 @@ public abstract class Product {
     private int quantity;
     private String size;
     private int lowStockThreshold;
-    private ArrayList<RestockRecord> restockHistroy;
+    private ArrayList<RestockRecord> restockHistory;
     private boolean manuallyFlagged;
 
     public Product(String id, String name, double price, int quantity, 
@@ -31,7 +31,7 @@ public abstract class Product {
         this.quantity = quantity;
         this.size = size;
         this.lowStockThreshold = lowStockThreshold;
-        this.restockHistroy = new ArrayList<>();
+        this.restockHistory = new ArrayList<>();
     }    
         
     public boolean isLowStock(){ 
@@ -41,7 +41,7 @@ public abstract class Product {
     public void addRestock(int qtyAdded){
         this.quantity += qtyAdded;
         this.manuallyFlagged = false;
-        restockHistroy.add(new RestockRecord(qtyAdded) );
+        restockHistory.add(new RestockRecord(qtyAdded) );
     }
     
     public void flagLowStock(){
@@ -100,12 +100,12 @@ public abstract class Product {
         this.lowStockThreshold = lowStockThreshold;
     }
 
-    public ArrayList<RestockRecord> getRestockHistroy() {
-        return restockHistroy;
+    public ArrayList<RestockRecord> getRestockHistory() {
+        return restockHistory;
     }
 
-    public void setRestockHistroy(ArrayList<RestockRecord> restockHistroy) {
-        this.restockHistroy = restockHistroy;
+    public void setRestockHistory(ArrayList<RestockRecord> restockHistory) {
+        this.restockHistory = restockHistory;
     }
     
     @Override
