@@ -328,7 +328,7 @@ public class App /*extends Application*/ {
     }
 
     private static void exportToiletryList() {
-        shoppingList.generatToiletryList(pm);
+        shoppingList.generateToiletryList(pm);
         String filePath = readString("Enter file name (e.g. Toiletry_List.csv): ");
         shoppingList.exportToiletryListToCSV(filePath);
     }
